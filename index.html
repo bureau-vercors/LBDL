@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Opération V</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: terse field dossier from an unnamed agency, cold and precise
+   IDEA: a topographic mission map of limestone cliffs, missions as waypoints
+   PICTURE: night cliffs of the Vercors with contour lines and a waypoint trail
+   COLOUR and TYPE: deep forest night, limestone white, signal orange; Archivo
+   LAYOUT: one column, hero picture, mission cards stacked like a logbook */
+:root{color-scheme:dark;--bg:#0d1714;--bg2:#13221d;--line:#24382f;--ink:#e9ece4;--mute:#93a39a;--acc:#ff7a2f;--ok:#9fd8a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Narrow",Archivo,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,9vw,64px);font-weight:700}
+h2{font-size:28px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:760px;margin:0 auto}
+.hero{position:relative;height:min(52vh,420px);overflow:hidden;border-bottom:1px solid var(--line)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(13,23,20,.92) 70%)}
+.hero .t{z-index:1;position:absolute;left:max(5vw,16px);bottom:24px;right:16px}
+.stamp{display:inline-block;border:2px solid #e2483d;color:#e2483d;font:700 13px "Archivo Narrow",sans-serif;padding:3px 10px;border-radius:4px;transform:rotate(-4deg);margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase}
+.hero p{margin:6px 0 0;color:var(--mute);max-width:34ch}
+.prog{display:flex;gap:6px;margin-top:14px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--acc)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px}
+.card.locked{opacity:.55}.card.locked.wait{opacity:1}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:13px;color:var(--mute)}
+.tag.ok{color:var(--ok)}.tag.go{color:var(--acc)}
+.card p{margin:10px 0}
+ol.clues{padding-left:22px;margin:10px 0}ol.clues li{margin:4px 0}
+form.ans{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+input{font:16px Archivo,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 180px;text-transform:uppercase}
+button{font:600 16px Archivo,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--acc);color:#1a0d05;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{min-height:1.5em;font-size:14px;color:var(--mute);margin-top:8px}
+.msg.bad{color:#ff9b8a}.msg.good{color:var(--ok)}
+.frag{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:10px;border:1px dashed var(--acc);color:var(--acc);font-weight:600}
+.frag b{font:700 28px "Archivo Narrow",sans-serif}
+.cipher{font:600 18px/1.7 "Archivo Narrow",sans-serif;letter-spacing:.12em;word-break:break-word;background:var(--bg);padding:14px;border-radius:10px;border:1px solid var(--line)}
+/* nonogram */
+.nono{display:grid;grid-template-columns:auto repeat(10,minmax(0,1fr));gap:2px;margin-top:12px;max-width:420px;user-select:none}
+.nono .cc{font-size:12px;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;line-height:1.2;padding-bottom:3px}
+.nono .rc{font-size:12px;color:var(--mute);display:flex;align-items:center;justify-content:flex-end;gap:5px;padding-right:6px;white-space:nowrap}
+.cell{aspect-ratio:1;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0;min-height:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px}
+.cell.f{background:var(--ink);border-color:var(--ink)}
+.cell.x::after{content:"×"}
+/* mastermind */
+.mm-row{display:flex;gap:10px;align-items:center;font:600 18px "Archivo Narrow",sans-serif;padding:6px 0;border-bottom:1px solid var(--line)}
+.mm-row span.r{font:14px Archivo,sans-serif;color:var(--mute)}
+.chrono{font:700 clamp(36px,10vw,54px) "Archivo Narrow",sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.pts{list-style:none;padding:0;margin:10px 0}
+.pts li{padding:10px 0;border-bottom:1px solid var(--line)}
+.pts a{color:var(--acc)}
+.final{border-color:var(--acc)}
+.coords{font:700 clamp(26px,7vw,38px) "Archivo Narrow",sans-serif;color:var(--acc);white-space:nowrap;overflow-x:auto}
+.preview{background:var(--acc);color:#1a0d05;padding:10px 16px;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.preview button{background:#1a0d05;color:var(--acc);min-height:36px;padding:6px 12px;font-size:14px}
+.gate{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.gate .box{width:100%;max-width:380px}
+.gate h2{font-size:clamp(32px,8vw,44px);margin:6px 0 10px}
+.gate p{color:var(--mute);margin:0 0 16px}
+.gate form{display:flex;flex-direction:column;gap:10px}
+.gate input{text-transform:none;flex:none}
+body.locked>header,body.locked>main,body.locked>footer{display:none}
+#carte{padding-bottom:0}
+.map{display:block;width:100%;height:auto;margin-top:14px;overflow:visible}
+.coord{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 18px;font:700 clamp(24px,7vw,34px) "Archivo Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.cf{color:#3a5148;letter-spacing:.08em}.cf.on{color:var(--acc);letter-spacing:0}
+.upl{display:inline-flex;position:relative;margin-top:6px}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upl span{font:600 16px Archivo,sans-serif;min-height:44px;padding:11px 18px;border-radius:10px;background:var(--acc);color:#1a0d05}
+.upl:focus-within span{outline:3px solid var(--acc);outline-offset:2px}
+table.tr{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+table.tr td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tr td:first-child{color:var(--mute);width:38%}
+table.tr td.y{color:var(--ok);text-align:right;font-weight:700}table.tr td.n{color:#ff9b8a;text-align:right;font-weight:700}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 48px}
+@media (prefers-reduced-motion:no-preference){.card.just{animation:pop .5s ease}@keyframes pop{from{transform:scale(.98);box-shadow:0 0 0 2px var(--acc)}}}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate"><div class="box">
+<div class="stamp">Accès restreint</div>
+<h2>Identification</h2>
+<p>Terminal sécurisé du Bureau. Saisissez votre code d'accès.</p>
+<form id="gate-form"><input id="gate-in" type="password" placeholder="Code d'accès" autocomplete="off" aria-label="Code d'accès"><button>Entrer</button></form>
+<div class="msg" id="gate-msg"></div>
+</div></div>
+<div id="pv-preview"></div>
+<header class="hero">
+<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07100d"/><stop offset="1" stop-color="#183229"/></linearGradient>
+<linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cfc2"/><stop offset=".25" stop-color="#7d8a80"/><stop offset="1" stop-color="#1d2e27"/></linearGradient>
+<linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5148"/><stop offset="1" stop-color="#14241e"/></linearGradient>
+</defs>
+<rect width="800" height="420" fill="url(#sky)"/>
+<g fill="none" stroke="#24382f" stroke-width="1">
+<path d="M-20 90 C150 60 300 120 460 80 S700 50 820 90"/><path d="M-20 120 C150 95 310 150 470 112 S700 85 820 122"/><path d="M-20 150 C160 128 320 180 480 144 S700 118 820 152"/>
+</g>
+<circle cx="640" cy="70" r="22" fill="#e9ece4" opacity=".85"/>
+<path d="M0 300 L90 230 L150 250 L230 190 L300 215 L380 170 L440 200 L520 160 L600 190 L680 150 L800 200 L800 420 L0 420Z" fill="url(#far)"/>
+<path d="M0 340 L60 320 L120 250 L250 240 L270 262 L420 250 L440 230 L470 232 L490 205 L560 202 L580 228 L700 236 L800 270 L800 420 L0 420Z" fill="url(#cliff)"/>
+<path d="M120 250 L250 240 L270 262 L420 250 L440 230 L470 232 L490 205 L560 202 L580 228 L700 236" fill="none" stroke="#f2f4ee" stroke-width="2" opacity=".7"/>
+<path d="M0 380 C120 360 220 400 360 372 S620 350 800 380 L800 420 L0 420Z" fill="#0d1714"/>
+<path id="trail" d="M60 395 C140 360 200 330 260 300 S360 280 420 262 S500 230 525 205" fill="none" stroke="#ff7a2f" stroke-width="2.5" stroke-dasharray="6 7"/>
+<g fill="#ff7a2f"><circle cx="60" cy="395" r="5"/><circle cx="260" cy="300" r="5"/><circle cx="420" cy="262" r="5"/></g>
+<g transform="translate(525 205)"><circle r="9" fill="none" stroke="#ff7a2f" stroke-width="2"/><circle r="3.5" fill="#ff7a2f"/></g>
+</svg>
+<div class="t">
+<div class="stamp">Diffusion restreinte</div>
+<h1>Opération V</h1>
+<p id="welcome">Vous avez été recrutés comme clandestins. Vous ne connaissez pas le Bureau. Le Bureau vous connaît.</p>
+<div class="prog" id="prog"></div>
+</div>
+</header>
+<section class="band" id="carte"></section>
+<main class="band" id="missions"></main>
+<footer>Ce lien n'existe pas. Vous non plus. Le Bureau.</footer>
+
+<script>
+{
+/* ============ CONFIGURATION DU MAÎTRE DU JEU ============ */
+const CONFIG = {
+  passwordHash: "0ec0cbb07dbb3d954bca1c76af6ea17d7e42c9bbececc141bb440028f8b991f2", // SHA-256 du mot de passe en majuscules (actuellement : MALOTRU)
+  agentName: "Justine",
+  start: "2026-12-25",              // date de la mission 1, ex. "2026-12-05" (null = jeu pas encore activé)
+  startHour: 8,             // heure d'ouverture de la mission 1 le jour du départ
+  perDay: 2,                // nombre maximum de missions réussies par jour
+  newDayHour: 0,            // heure à laquelle le quota se remet à zéro (0 = minuit)
+  agentCode: "MARMOTTE",    // mot écrit en relief, sans encre (mission 1)
+  vigenereKey: "MARMOTTE",
+  vigenereMessage: "RENDEZ VOUS SAMEDI DIX HEURES DEVANT LE CHATEAU DE SASSENAGE",
+  vigenerePassword: "CORDEE",
+  orientationWord: "CHAMOIS",  // mot du rébus (chat + mois) dans l'enveloppe de la mission 5
+  balises: [ // indices des cachettes dans l'appartement, dans l'ordre (vide = pas de liste affichée)
+  ],
+  trail: { minMinutes:60, minDplus:200 }, // mission 6 : activité à importer
+  final: {
+    lat:45.09040, lon:5.61932, // coordonnées du point final (révélées morceau par morceau)
+    when:"Samedi, départ 9 h.",
+    gear:"Raquettes, bâtons, frontale, thermos, gants, téléphone chargé.",
+    note:"Au point final, ouvrez Localiser › Objets › « Balise V » › Rechercher. La balise vous guidera sur les derniers mètres."
+  }
+};
+/* ======================================================= */
+
+const NONO = {rows:[[1],[2],[1],[1],[3],[5],[3,3],[9],[10],[10]], cols:[[2],[3],[4],[5],[6],[6,3],[1,6],[5],[4],[3]]};
+
+const ORDER = [3,0,4,1,5,2]; // mission i révèle le morceau ORDER[i] (0-2 en haut, 3-5 en bas)
+const ROT = [-1.6,1.2,-0.8,1.4,-1.1,0.9];
+function coordParts(){
+  const f = CONFIG.final, L = f.lat.toFixed(5).split("."), G = f.lon.toFixed(5).split(".");
+  return [L[0]+",", L[1].slice(0,3), L[1].slice(3)+"° N", G[0]+",", G[1].slice(0,3), G[1].slice(3)+"° E"];
+}
+const FRAGS = coordParts();
+const coordDigits = () => FRAGS.join("").replace(/\D/g,"");
+const MAP = (() => {
+  const xr = y => 440 + 25*Math.sin(y/70) + (y>250 ? (y-250)*0.15 : 0);
+  const line = f => { let d=""; for (let y=-10; y<=410; y+=10) d += (d?"L":"M") + f(y).toFixed(1) + " " + y; return d; };
+  let g = `<rect width="600" height="400" fill="#ece6d3"/>
+  <path d="M0 0 H330 C300 60 360 110 330 170 S270 260 320 330 S260 400 200 400 H0Z" fill="#cdd6b0"/>
+  <path d="M120 40 C170 20 230 60 210 110 S120 150 100 110 S90 55 120 40Z" fill="#e4e8cf"/>
+  <path d="M520 0 H600 V400 H540 C560 300 500 220 530 120 S510 40 520 0Z" fill="#dfe6ea"/>`;
+  for (let x=100; x<600; x+=100) g += `<path d="M${x} 0V400" stroke="#9ab7cf" stroke-width=".6"/>`;
+  for (let y=100; y<400; y+=100) g += `<path d="M0 ${y}H600" stroke="#9ab7cf" stroke-width=".6"/>`;
+  for (let k=1; k<=14; k++) g += `<path d="${line(y => xr(y) - k*17 - 7*Math.sin(y/45 + k*.7))}" fill="none" stroke="#b98a5a" stroke-width="${k%5===0?1.4:.7}"/>`;
+  for (let k=1; k<=6; k++) g += `<path d="${line(y => xr(y) + 6 + k*7 + 3*Math.sin(y/30+k))}" fill="none" stroke="#b98a5a" stroke-width=".7"/>`;
+  for (let y=0; y<=400; y+=7) { const x = xr(y); g += `<path d="M${x.toFixed(1)} ${y}l12 3" stroke="#5b4a3a" stroke-width="1.3"/>`; }
+  g += `<path d="${line(xr)}" fill="none" stroke="#5b4a3a" stroke-width="2"/>
+  <path d="M0 362 C80 352 140 332 190 322 S245 302 258 297" fill="none" stroke="#c9a24a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M0 362 C80 352 140 332 190 322 S245 302 258 297" fill="none" stroke="#fffbea" stroke-width="5" stroke-linecap="round"/>
+  <rect x="256" y="282" width="20" height="20" rx="3" fill="#2f6fb0"/><text x="266" y="297" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Archivo,sans-serif">P</text>
+  <path d="M276 292 C305 270 322 242 345 220 S388 172 410 152 S438 130 450 128" fill="none" stroke="#d6402b" stroke-width="3" stroke-dasharray="7 5"/>
+  <g transform="translate(450 128)"><circle r="13" fill="none" stroke="#d6402b" stroke-width="3"/><path d="M-7 -7L7 7M7 -7L-7 7" stroke="#d6402b" stroke-width="3"/></g>
+  <text transform="translate(512 236) rotate(80)" font-size="13" font-style="italic" fill="#5b4a3a" font-family="Archivo,sans-serif">Falaises</text>
+  <text x="150" y="230" font-size="13" font-style="italic" fill="#56683f" font-family="Archivo,sans-serif">Forêt</text>
+  <g transform="translate(46 50)" font-family="Archivo,sans-serif"><path d="M0 -26 L8 6 L0 0 L-8 6Z" fill="#1d2e27"/><text y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2e27">N</text></g>
+  <g transform="translate(470 372)" font-family="Archivo,sans-serif"><path d="M0 0H100" stroke="#1d2e27" stroke-width="3"/><path d="M0 -5V5M50 -3V3M100 -5V5" stroke="#1d2e27" stroke-width="2"/><text x="50" y="-9" text-anchor="middle" font-size="12" fill="#1d2e27">500 m</text></g>
+  <text x="12" y="390" font-size="11" fill="#7a6e58" font-family="Archivo,sans-serif">Carte schématique</text>`;
+  return g;
+})();
+function mapHTML(){
+  let t = "";
+  for (let p=0; p<6; p++){
+    const x = (p%3)*200, y = Math.floor(p/3)*200, m = ORDER.indexOf(p);
+    if (state.solved[m]) t += `<g transform="rotate(${ROT[p]} ${x+100} ${y+100})" filter="url(#sh)"><clipPath id="cp${p}"><rect x="${x+3}" y="${y+3}" width="194" height="194" rx="2"/></clipPath><use href="#map" clip-path="url(#cp${p})"/></g>`;
+    else t += `<g><rect x="${x+5}" y="${y+5}" width="190" height="190" rx="8" fill="url(#hatch)" stroke="#2c4238" stroke-dasharray="6 5"/><text x="${x+100}" y="${y+108}" text-anchor="middle" font-size="44" font-weight="700" fill="#3a5148" font-family="Archivo Narrow,sans-serif">?</text><text x="${x+100}" y="${y+136}" text-anchor="middle" font-size="14" fill="#93a39a" font-family="Archivo,sans-serif">Mission ${m+1}</text></g>`;
+  }
+  const n = state.solved.slice(0,6).filter(Boolean).length;
+  const slot = (i) => state.solved[i] ? `<span class="cf on">${FRAGS[i]}</span>` : `<span class="cf">${FRAGS[i].replace(/[0-9]/g,"_").replace(/°|N|E/g,"")}</span>`;
+  return `<div class="head"><h2>Carte d'opération</h2><span class="tag">${n} / 6 morceaux</span></div>
+  <svg class="map" viewBox="0 0 600 400" role="img" aria-label="Carte d'opération, ${n} morceaux sur 6 révélés">
+  <defs><g id="map">${MAP}</g>
+  <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#13221d"/><path d="M0 0V12" stroke="#1b2d26" stroke-width="5"/></pattern>
+  <filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".5"/></filter></defs>
+  ${t}</svg>
+  <div class="coord"><div>${[0,1,2].map(slot).join("")}</div><div>${[3,4,5].map(slot).join("")}</div></div>`;
+}
+
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const preview = location.hash === "#apercu", quotaTest = location.hash === "#quota";
+
+let state = {solved:[], nono:Array(100).fill(0), mm:null, trail:null};
+try { const s = JSON.parse(localStorage.getItem("pv-state")); if (s) state = Object.assign(state, s); } catch(e) {}
+const save = () => { try { localStorage.setItem("pv-state", JSON.stringify(state)); } catch(e) {} };
+
+function startTime(){
+  if (quotaTest) return 0;
+  if (!CONFIG.start) return null;
+  const d = new Date(CONFIG.start + "T00:00:00"); d.setHours(CONFIG.startHour,0,0,0); return d.getTime();
+}
+function dayStart(t){ const d = new Date(t); d.setHours(CONFIG.newDayHour,0,0,0); if (d.getTime() > t) d.setDate(d.getDate()-1); return d.getTime(); }
+function nextDay(t){ const d = new Date(dayStart(t)); d.setDate(d.getDate()+1); return d.getTime(); }
+const doneToday = () => { const s0 = dayStart(Date.now()); return (state.solvedAt||[]).filter(x => x && x >= s0).length; };
+function lock(i){
+  if (preview) return null;
+  if (i > 0 && !state.solved[i-1]) return {kind:"prev"};
+  const st = startTime();
+  if (st === null) return {kind:"wait"};
+  if (Date.now() < st) return {kind:"start", until:st};
+  if (doneToday() >= CONFIG.perDay) return {kind:"quota", until:nextDay(Date.now())};
+  return null;
+}
+const isOpen = i => !lock(i);
+function fmtLeft(ms){
+  const t = Math.max(0, Math.ceil(ms/1000)), j = Math.floor(t/86400), h = Math.floor(t%86400/3600), m = Math.floor(t%3600/60), s2 = t%60;
+  return (j ? j + " j " : "") + String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(s2).padStart(2,"0");
+}
+
+function vigenere(text, key){
+  const k = norm(key); let j = 0;
+  return text.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[A-Z]/g, c => {
+    const s = k.charCodeAt(j++ % k.length) - 65;
+    return String.fromCharCode((c.charCodeAt(0) - 65 + s) % 26 + 65);
+  });
+}
+
+const MISSIONS = [
+  {title:"Empreinte", body:() => `
+    <p><em>Télégramme de la Centrale.</em> L'enveloppe de recrutement contenait une feuille blanche. Elle ne l'est pas : un agent y a écrit sans encre, et la pointe a laissé son empreinte. Un clandestin sait la révéler avec les outils d'un écolier.</p>
+    <p>Entrez le nom de code révélé. Retenez-le, il resservira.</p>`, answer:CONFIG.agentCode},
+  {title:"Interception", body:() => `
+    <p><em>Télégramme de la Centrale.</em> La Direction technique a intercepté une image brouillée. Reconstituez-la. Remplissez la grille : les chiffres indiquent la longueur des blocs de cases noires, dans l'ordre, sur chaque ligne et chaque colonne. Touchez une case une fois pour la noircir, deux fois pour la marquer d'une croix.</p>
+    <div class="nono" id="nono"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="nono-check">Vérifier</button><button class="ghost" id="nono-clear">Effacer</button></div>`},
+  {title:"Le coffre", body:() => `
+    <p><em>Télégramme de la Centrale.</em> Le coffre d'un attaché d'ambassade est ouvert pour quelques minutes. Trouvez le code à 4 chiffres, tous différents, en 8 essais maximum. Après chaque essai, ● = bon chiffre bien placé, ○ = bon chiffre mal placé. Le chrono tourne.</p>
+    <div class="chrono" id="mm-time">0:00</div>
+    <div id="mm-rows"></div>
+    <form class="ans" id="mm-form"><input id="mm-in" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><button>Tester</button></form>`},
+  {title:"Télégramme chiffré", body:() => `
+    <p>Message de votre officier traitant, chiffré par la méthode de Vigenère. La clé est le nom de code révélé par l'empreinte. Pour chaque lettre, reculez dans l'alphabet du rang de la lettre de clé correspondante (A = 0, B = 1…), en répétant la clé ; les espaces ne comptent pas.</p>
+    <div class="cipher">${vigenere(CONFIG.vigenereMessage + " MOT DE PASSE " + CONFIG.vigenerePassword, CONFIG.vigenereKey)}</div>
+    <p>Entrez le mot de passe. Puis exécutez les ordres.</p>`, answer:CONFIG.vigenerePassword},
+  {title:"Boîtes aux lettres mortes", body:() => `
+    <p>Nos agents ont déposé un document intercepté dans votre planque. Il est protégé par une série de boîtes aux lettres mortes : fouillez, chaque cachette mène à la suivante. Au bout, une enveloppe.</p>
+    <p>Le document cache un mot. Entrez-le.</p>
+    ${CONFIG.balises.length ? `<ul class="pts">${CONFIG.balises.map((b,i)=>`<li><strong>BLM ${i+1}.</strong> ${b.hint}</li>`).join("")}</ul>` : ""}`, answer:CONFIG.orientationWord},
+  {title:"Test d'aptitude", body:() => `
+    <p><em>Télégramme de la Centrale.</em> Un clandestin doit tenir en terrain montagneux. Réalisez un trail d'au moins <strong>${CONFIG.trail.minMinutes % 60 ? CONFIG.trail.minMinutes + " min" : CONFIG.trail.minMinutes/60 + " h"}</strong> avec au moins <strong>${CONFIG.trail.minDplus} m de dénivelé positif</strong>${CONFIG.start ? `, après le ${new Date(CONFIG.start+"T00:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}` : ""}, puis transmettez l'enregistrement de votre montre.</p>
+    <p class="tag">Fichier .tcx ou .gpx : export depuis Strava (site web › activité › Exporter le GPX), Garmin Connect, Suunto, Coros… Depuis l'Apple Watch, via une app comme HealthFit.</p>
+    <label class="upl"><input type="file" id="tr-file"><span>Transmettre l'activité</span></label>
+    <div id="tr-res"></div>`},
+  {title:"Opération finale", final:true, body:() => `
+    <p>Dernière mission avant votre retour en France. La carte est complète. Recopiez les coordonnées du point marqué pour confirmer le rendez-vous avec votre officier traitant.</p>`, answer:"coords", check:v => v.replace(/\D/g,"") === coordDigits()}
+];
+
+function fragHTML(i){
+  if (i >= FRAGS.length) {
+    const f = CONFIG.final;
+    return `<p>Point de rendez-vous :</p>
+      <div class="coords">${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</div>
+      <p><a style="color:var(--acc)" href="https://maps.apple.com/?ll=${f.lat},${f.lon}&q=Mission%20finale">Ouvrir dans Plans</a></p>
+      <p><strong>Quand :</strong> ${f.when}</p><p><strong>Équipement :</strong> ${f.gear}</p><p>${f.note}</p>`;
+  }
+  return (i === 5 && state.trail ? `<p class="tag">${state.trail}</p>` : "") + `<div class="frag">Morceau de carte n° ${i+1} transmis · coordonnée <b>${FRAGS[i]}</b></div>`;
+}
+
+function render(){
+  document.getElementById("carte").innerHTML = mapHTML();
+  document.getElementById("prog").innerHTML = MISSIONS.map((_,i)=>`<i class="${state.solved[i]?"on":""}"></i>`).join("");
+  document.getElementById("missions").innerHTML = MISSIONS.map((m,i)=>{
+    const open = isOpen(i), done = state.solved[i];
+    let tag, inner;
+    if (done) { tag = `<span class="tag ok">Accomplie</span>`; inner = fragHTML(i); }
+    else if (open) {
+      tag = `<span class="tag go">En cours</span>`;
+      inner = m.body() + (m.answer ? `<form class="ans" data-i="${i}"><input placeholder="Réponse" autocomplete="off" aria-label="Réponse"><button>Valider</button></form>` : "") + `<div class="msg" id="msg-${i}"></div>`;
+    } else {
+      const L = lock(i);
+      tag = `<span class="tag">Verrouillée</span>`;
+      const cd = u => `<div class="chrono cd" data-until="${u}">${fmtLeft(u - Date.now())}</div>`;
+      inner = L.kind === "wait" ? `<p class="tag">En attente d'ordres de la Centrale.</p>`
+        : L.kind === "start" ? `<p>Première transmission dans</p>${cd(L.until)}`
+        : L.kind === "quota" ? `<p>Quota atteint : la Centrale ne transmet que ${CONFIG.perDay} missions par jour. Reposez-vous, agents.</p><p class="tag">Prochaine transmission dans</p>${cd(L.until)}`
+        : `<p class="tag">Accomplissez d'abord la mission précédente.</p>`;
+    }
+    return `<section class="card ${open||done?"":"locked"} ${!open&&!done&&/class="chrono cd"/.test(inner)?"wait":""} ${m.final?"final":""}" id="m${i}"><div class="head"><h2>${i+1}. ${open||done?m.title:"Classifié"}</h2>${tag}</div>${inner}</section>`;
+  }).join("");
+  bind();
+}
+
+function solve(i){
+  state.solved[i] = true; (state.solvedAt = state.solvedAt || [])[i] = Date.now(); save(); render();
+  const el = document.getElementById("m"+i); el.classList.add("just");
+  el.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function bind(){
+  document.querySelectorAll("form.ans[data-i]").forEach(f => f.addEventListener("submit", e => {
+    e.preventDefault(); const i = +f.dataset.i, v = norm(f.querySelector("input").value);
+    const M = MISSIONS[i]; if (M.check ? M.check(f.querySelector("input").value) : v === norm(M.answer)) solve(i);
+    else { const m = document.getElementById("msg-"+i); m.className = "msg bad"; m.textContent = "Réponse rejetée. La Centrale attend mieux."; }
+  }));
+  if (document.getElementById("nono")) bindNono();
+  if (document.getElementById("mm-form")) bindMM();
+  if (document.getElementById("tr-file")) bindTrail();
+}
+
+function lineClue(a){const o=[];let n=0;for(const v of a){if(v===1)n++;else if(n){o.push(n);n=0}}if(n)o.push(n);return o.length?o:[0]}
+function bindNono(){
+  const g = document.getElementById("nono");
+  let h = `<div></div>` + NONO.cols.map(c=>`<div class="cc">${c.map(x=>`<span>${x}</span>`).join("")}</div>`).join("");
+  for (let r=0;r<10;r++){
+    h += `<div class="rc">${NONO.rows[r].map(x=>`<span>${x}</span>`).join("")}</div>`;
+    for (let c=0;c<10;c++){ const v = state.nono[r*10+c]; h += `<button class="cell ${v===1?"f":v===2?"x":""}" data-k="${r*10+c}" aria-label="Ligne ${r+1} colonne ${c+1}"></button>`; }
+  }
+  g.innerHTML = h;
+  g.addEventListener("click", e => { const b = e.target.closest(".cell"); if(!b) return;
+    const k = +b.dataset.k; state.nono[k] = (state.nono[k]+1)%3; b.className = "cell " + (state.nono[k]===1?"f":state.nono[k]===2?"x":""); save(); });
+  document.getElementById("nono-clear").onclick = () => { state.nono = Array(100).fill(0); save(); render(); };
+  document.getElementById("nono-check").onclick = () => {
+    const G = state.nono, okR = NONO.rows.every((cl,r)=>lineClue(G.slice(r*10,r*10+10)).join()===cl.join()),
+      okC = NONO.cols.every((cl,c)=>lineClue([...Array(10)].map((_,r)=>G[r*10+c])).join()===cl.join());
+    if (okR && okC) solve(1); else { const m = document.getElementById("msg-1"); m.className="msg bad"; m.textContent="L'image reste brouillée."; }
+  };
+}
+
+let mmTimer = null;
+function newSecret(){ const d=[0,1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5); return d.slice(0,4).join(""); }
+function bindMM(){
+  if (!state.mm) { state.mm = {secret:newSecret(), tries:[], t0:Date.now()}; save(); }
+  const rows = document.getElementById("mm-rows"), msg = document.getElementById("msg-2");
+  const draw = () => rows.innerHTML = state.mm.tries.map(t=>`<div class="mm-row">${t.g} <span class="r">${"●".repeat(t.a)}${"○".repeat(t.b)}${t.a+t.b===0?"aucun":""}</span></div>`).join("");
+  draw();
+  clearInterval(mmTimer);
+  mmTimer = setInterval(()=>{ const el=document.getElementById("mm-time"); if(!el||!state.mm){clearInterval(mmTimer);return}
+    const s=Math.floor((Date.now()-state.mm.t0)/1000); el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); },500);
+  document.getElementById("mm-form").addEventListener("submit", e => {
+    e.preventDefault(); const inp = document.getElementById("mm-in"), g = inp.value.trim();
+    if (!/^\d{4}$/.test(g) || new Set(g).size<4) { msg.className="msg bad"; msg.textContent="4 chiffres, tous différents."; return; }
+    const s = state.mm.secret; let a=0,b=0; [...g].forEach((c,i)=>{ if(s[i]===c)a++; else if(s.includes(c))b++; });
+    state.mm.tries.push({g,a,b}); inp.value=""; save(); draw();
+    if (a===4) { const s2=Math.floor((Date.now()-state.mm.t0)/1000); state.mm = null; clearInterval(mmTimer); solve(2);
+      document.getElementById("m2").insertAdjacentHTML("beforeend",`<p class="tag">Code trouvé en ${Math.floor(s2/60)} min ${s2%60} s.</p>`); }
+    else if (state.mm.tries.length>=8) { state.mm = {secret:newSecret(), tries:[], t0:Date.now()}; save(); draw();
+      msg.className="msg bad"; msg.textContent="Échec. Le code était " + s + ". Nouvelle séquence générée, le chrono repart."; }
+    else { msg.className="msg"; msg.textContent = (8-state.mm.tries.length) + " essais restants."; }
+  });
+}
+
+function parseActivity(text){
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length) throw "Fichier illisible.";
+  const all = (el, n) => [...el.getElementsByTagNameNS("*", n)];
+  const one = (el, n) => { const x = all(el, n)[0]; return x ? x.textContent.trim() : null; };
+  const hav = (a, b) => { const R=6371000, r=Math.PI/180, dl=(b.lat-a.lat)*r, dg=(b.lon-a.lon)*r;
+    const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+  let pts = [], sport = "", lapTime = 0, lapDist = 0;
+  const tps = all(doc, "Trackpoint");
+  if (tps.length) {
+    sport = (all(doc, "Activity")[0]?.getAttribute("Sport") || "");
+    all(doc, "Lap").forEach(l => { lapTime += +one(l, "TotalTimeSeconds") || 0; lapDist += +[...l.children].find(c=>c.localName==="DistanceMeters")?.textContent || 0; });
+    pts = tps.map(tp => ({t: one(tp,"Time"), e: parseFloat(one(tp,"AltitudeMeters")), lat: parseFloat(one(tp,"LatitudeDegrees")), lon: parseFloat(one(tp,"LongitudeDegrees"))}));
+  } else {
+    const tk = all(doc, "trkpt"); if (!tk.length) throw "Aucun point GPS trouvé dans ce fichier.";
+    sport = one(doc, "type") || "";
+    pts = tk.map(p => ({t: one(p,"time"), e: parseFloat(one(p,"ele")), lat: parseFloat(p.getAttribute("lat")), lon: parseFloat(p.getAttribute("lon"))}));
+  }
+  const timed = pts.filter(p => p.t).map(p => ({...p, ms: Date.parse(p.t)})).filter(p => !isNaN(p.ms));
+  if (timed.length < 2) throw "Le fichier ne contient pas d'horodatage.";
+  const t0 = timed[0].ms, t1 = timed[timed.length-1].ms;
+  const dur = lapTime > 0 ? lapTime : (t1 - t0)/1000;
+  let dist = lapDist;
+  if (!dist) { const g = pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)); for (let i=1;i<g.length;i++) dist += hav(g[i-1], g[i]); }
+  const raw = pts.map(p => p.e).filter(e => !isNaN(e));
+  const el = raw.map((_, i) => { const w = raw.slice(Math.max(0,i-3), i+4); return w.reduce((x,y)=>x+y,0)/w.length; });
+  let gain = 0, ref = el[0];
+  for (const e of el) { if (e - ref >= 5) { gain += e - ref; ref = e; } else if (e < ref) ref = e; }
+  return {t0, dur, dist, gain: Math.round(gain), hasEle: el.length > 1, sport};
+}
+function bindTrail(){
+  const inp = document.getElementById("tr-file"), out = document.getElementById("tr-res");
+  inp.addEventListener("change", async () => {
+    const f = inp.files[0]; if (!f) return;
+    out.innerHTML = `<p class="msg">Analyse de « ${f.name.replace(/</g,"")} »…</p>`;
+    let a;
+    try { if (/\.fit$/i.test(f.name)) throw "Les fichiers .fit ne sont pas acceptés : exportez en .tcx ou .gpx.";
+      a = parseActivity(await f.text()); }
+    catch (err) { out.innerHTML = `<p class="msg bad">${typeof err === "string" ? err : "Fichier illisible."}</p>`; inp.value = ""; return; }
+    const startD = CONFIG.start ? new Date(CONFIG.start + "T00:00:00").getTime() : null;
+    const kmh = a.dist / 1000 / (a.dur / 3600);
+    const bike = /bik|cycl|ride|v[ée]lo/i.test(a.sport) || kmh > 20;
+    const fmtD = s => `${Math.floor(s/3600)} h ${String(Math.floor(s%3600/60)).padStart(2,"0")}`;
+    const rows = [
+      ["Date", new Date(a.t0).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}), startD ? a.t0 >= startD : true, startD ? "" : "non vérifiée (date de départ non réglée)"],
+      ["Durée", fmtD(a.dur), a.dur >= CONFIG.trail.minMinutes*60, ""],
+      ["Dénivelé positif", a.hasEle ? a.gain + " m" : "absent du fichier", a.hasEle && a.gain >= CONFIG.trail.minDplus, ""],
+      ["Distance", (a.dist/1000).toFixed(1).replace(".",",") + " km", !bike, bike ? "vitesse de véhicule ou de vélo" : ""]
+    ];
+    const ok = rows.every(r => r[2]);
+    out.innerHTML = `<table class="tr">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}${r[3] ? `<br><span class="tag">${r[3]}</span>` : ""}</td><td class="${r[2]?"y":"n"}">${r[2]?"✓":"✗"}</td></tr>`).join("")}</table>
+      <p class="msg ${ok?"good":"bad"}">${ok ? "Aptitude validée par la Centrale." : "Aptitude refusée. Recommencez sur le terrain."}</p>`;
+    inp.value = "";
+    if (ok) { state.trail = rows.map(r => r[0] + " : " + r[1]).join(" · "); save(); setTimeout(() => solve(5), 1200); }
+  });
+}
+
+if (preview || quotaTest) {
+  const p = document.getElementById("pv-preview");
+  p.innerHTML = `<div class="preview"><span>${preview ? "Mode aperçu : toutes les missions sont ouvertes." : "Mode test : règles réelles (" + CONFIG.perDay + " missions par jour), date de départ ignorée."}</span><button id="pv-reset">Réinitialiser la progression</button></div>`;
+  document.getElementById("pv-reset").onclick = () => { try{localStorage.removeItem("pv-state")}catch(e){} location.reload(); };
+}
+addEventListener("hashchange", () => location.reload());
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const openGate = () => { document.body.classList.remove("locked"); document.getElementById("gate").remove();
+  document.getElementById("welcome").textContent = `Agent ${CONFIG.agentName}, votre binôme et vous avez été recrutés comme clandestins. Vous ne connaissez pas le Bureau. Le Bureau vous connaît.`; };
+let ok = false; try { ok = localStorage.getItem("pv-auth") === CONFIG.passwordHash; } catch(e) {}
+if (ok) openGate();
+render();
+const gf = document.getElementById("gate-form");
+if (gf) gf.addEventListener("submit", async e => { e.preventDefault();
+  const m = document.getElementById("gate-msg"), inp = document.getElementById("gate-in");
+  let h = ""; try { h = await sha(inp.value.trim().toUpperCase()); } catch(err) { m.className="msg bad"; m.textContent="Terminal indisponible."; return; }
+  if (h === CONFIG.passwordHash) { try { localStorage.setItem("pv-auth", h); } catch(err) {} openGate(); }
+  else { m.className = "msg bad"; m.textContent = "Accès refusé. Tentative enregistrée."; inp.value = ""; } });
+setInterval(() => {
+  let due = false;
+  document.querySelectorAll(".cd").forEach(el => { const left = +el.dataset.until - Date.now(); if (left <= 0) due = true; else el.textContent = fmtLeft(left); });
+  if (due) render();
+}, 1000);
+}
+</script>
+</body>
+</html>
