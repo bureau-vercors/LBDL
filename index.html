@@ -43,8 +43,8 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 button:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .msg{min-height:1.5em;font-size:14px;color:var(--mute);margin-top:8px}
 .msg.bad{color:#ff9b8a}.msg.good{color:var(--ok)}
-.frag{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:10px;border:1px dashed var(--acc);color:var(--acc);font-weight:600}
-.frag b{font:700 28px "Archivo Narrow",sans-serif}
+.frag{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:10px 14px;border-radius:10px;border:1px dashed var(--acc);color:var(--acc);font-weight:600}
+.frag b{font:700 26px "Archivo Narrow",sans-serif;white-space:nowrap;flex:none}
 .cipher{font:600 18px/1.7 "Archivo Narrow",sans-serif;letter-spacing:.12em;word-break:break-word;background:var(--bg);padding:14px;border-radius:10px;border:1px solid var(--line)}
 /* nonogram */
 .nono{display:grid;grid-template-columns:auto repeat(10,minmax(0,1fr));gap:2px;margin-top:12px;max-width:420px;user-select:none}
@@ -83,6 +83,9 @@ table.tr{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
 table.tr td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 table.tr td:first-child{color:var(--mute);width:38%}
 table.tr td.y{color:var(--ok);text-align:right;font-weight:700}table.tr td.n{color:#ff9b8a;text-align:right;font-weight:700}
+.sos{margin-top:16px;font-size:14px;color:var(--mute)}
+.sos summary{cursor:pointer;display:inline-block;padding:6px 0;min-height:32px}
+.sos form{margin-top:4px}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 48px}
 @media (prefers-reduced-motion:no-preference){.card.just{animation:pop .5s ease}@keyframes pop{from{transform:scale(.98);box-shadow:0 0 0 2px var(--acc)}}}
 </style>
@@ -133,23 +136,24 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 48px
 const CONFIG = {
   passwordHash: "0ec0cbb07dbb3d954bca1c76af6ea17d7e42c9bbececc141bb440028f8b991f2", // SHA-256 du mot de passe en majuscules (actuellement : MALOTRU)
   agentName: "Justine",
+  skipHash: "59a330c62c18acb88892154d94e6b06232d95b7b8b08eabb39b85c40fb738771", // SHA-256 du code joker qui valide une mission bloquée (actuellement : PHENIX)
   start: "2026-12-25",              // date de la mission 1, ex. "2026-12-05" (null = jeu pas encore activé)
   startHour: 8,             // heure d'ouverture de la mission 1 le jour du départ
   perDay: 2,                // nombre maximum de missions réussies par jour
   newDayHour: 0,            // heure à laquelle le quota se remet à zéro (0 = minuit)
   agentCode: "MARMOTTE",    // mot écrit en relief, sans encre (mission 1)
   vigenereKey: "MARMOTTE",
-  vigenereMessage: "RENDEZ VOUS SAMEDI DIX HEURES DEVANT LE CHATEAU DE SASSENAGE",
+  vigenereMessage: "FOUILLEZ VOTRE PLANQUE UN DOCUMENT INTERCEPTE Y A ETE DEPOSE",
   vigenerePassword: "CORDEE",
   orientationWord: "CHAMOIS",  // mot du rébus (chat + mois) dans l'enveloppe de la mission 5
-  balises: [ // indices des cachettes dans l'appartement, dans l'ordre (vide = pas de liste affichée)
+  balises: [ // indice de la première cachette (les suivantes sont sur les cartes)
+    {hint:"Là où les secrets se conservent au froid."}
   ],
   trail: { minMinutes:60, minDplus:200 }, // mission 6 : activité à importer
   final: {
-    lat:45.09040, lon:5.61932, // coordonnées du point final (révélées morceau par morceau)
-    when:"Samedi, départ 9 h.",
-    gear:"Raquettes, bâtons, frontale, thermos, gants, téléphone chargé.",
-    note:"Au point final, ouvrez Localiser › Objets › « Balise V » › Rechercher. La balise vous guidera sur les derniers mètres."
+    lat:45.22806, lon:5.64194, // coordonnées du point final (révélées morceau par morceau)
+    gear:"Chaussures de randonnée, frontale, thermos, gants, téléphone chargé. Raquettes en cas de neige.",
+    note:"Au point final, ouvrez Localiser › Objets › « Balise V » › Rechercher. La balise vous guidera sur les derniers mètres. Elle dort au pied d'un arbuste aux feuilles piquantes."
   }
 };
 /* ======================================================= */
@@ -265,7 +269,7 @@ const MISSIONS = [
   {title:"Boîtes aux lettres mortes", body:() => `
     <p>Nos agents ont déposé un document intercepté dans votre planque. Il est protégé par une série de boîtes aux lettres mortes : fouillez, chaque cachette mène à la suivante. Au bout, une enveloppe.</p>
     <p>Le document cache un mot. Entrez-le.</p>
-    ${CONFIG.balises.length ? `<ul class="pts">${CONFIG.balises.map((b,i)=>`<li><strong>BLM ${i+1}.</strong> ${b.hint}</li>`).join("")}</ul>` : ""}`, answer:CONFIG.orientationWord},
+    ${CONFIG.balises.length ? `<ul class="pts">${CONFIG.balises.map((b,i)=>`<li><strong>Première boîte aux lettres morte :</strong> « ${b.hint} »</li>`).join("")}</ul>` : ""}`, answer:CONFIG.orientationWord},
   {title:"Test d'aptitude", body:() => `
     <p><em>Télégramme de la Centrale.</em> Un clandestin doit tenir en terrain montagneux. Réalisez un trail d'au moins <strong>${CONFIG.trail.minMinutes % 60 ? CONFIG.trail.minMinutes + " min" : CONFIG.trail.minMinutes/60 + " h"}</strong> avec au moins <strong>${CONFIG.trail.minDplus} m de dénivelé positif</strong>${CONFIG.start ? `, après le ${new Date(CONFIG.start+"T00:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}` : ""}, puis transmettez l'enregistrement de votre montre.</p>
     <p class="tag">Fichier .tcx ou .gpx : export depuis Strava (site web › activité › Exporter le GPX), Garmin Connect, Suunto, Coros… Depuis l'Apple Watch, via une app comme HealthFit.</p>
@@ -276,14 +280,15 @@ const MISSIONS = [
 ];
 
 function fragHTML(i){
+  const sk = state.skipped && state.skipped[i] ? `<p class="tag">Mission débloquée par la Centrale.</p>` : "";
   if (i >= FRAGS.length) {
     const f = CONFIG.final;
     return `<p>Point de rendez-vous :</p>
-      <div class="coords">${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</div>
+      <div class="coords">${FRAGS.slice(0,3).join("")}, ${FRAGS.slice(3).join("")}</div>
       <p><a style="color:var(--acc)" href="https://maps.apple.com/?ll=${f.lat},${f.lon}&q=Mission%20finale">Ouvrir dans Plans</a></p>
-      <p><strong>Quand :</strong> ${f.when}</p><p><strong>Équipement :</strong> ${f.gear}</p><p>${f.note}</p>`;
+      <p><strong>Quand :</strong> au plus tôt, de jour, avec votre binôme.</p><p><strong>Équipement :</strong> ${f.gear}</p><p>${f.note}</p>`;
   }
-  return (i === 5 && state.trail ? `<p class="tag">${state.trail}</p>` : "") + `<div class="frag">Morceau de carte n° ${i+1} transmis · coordonnée <b>${FRAGS[i]}</b></div>`;
+  return sk + (i === 5 && state.trail ? `<p class="tag">${state.trail}</p>` : "") + `<div class="frag">Morceau de carte n° ${i+1} transmis · coordonnée <b>${FRAGS[i]}</b></div>`;
 }
 
 function render(){
@@ -295,7 +300,8 @@ function render(){
     if (done) { tag = `<span class="tag ok">Accomplie</span>`; inner = fragHTML(i); }
     else if (open) {
       tag = `<span class="tag go">En cours</span>`;
-      inner = m.body() + (m.answer ? `<form class="ans" data-i="${i}"><input placeholder="Réponse" autocomplete="off" aria-label="Réponse"><button>Valider</button></form>` : "") + `<div class="msg" id="msg-${i}"></div>`;
+      inner = m.body() + (m.answer ? `<form class="ans" data-i="${i}"><input placeholder="Réponse" autocomplete="off" aria-label="Réponse"><button>Valider</button></form>` : "") + `<div class="msg" id="msg-${i}"></div>`
+        + `<details class="sos"><summary>Incident technique ?</summary><p class="tag">Réservé à la Centrale.</p><form class="skip" data-i="${i}"><input type="password" placeholder="Code d'autorisation" autocomplete="off" aria-label="Code d'autorisation de la Centrale"><button class="ghost">Débloquer</button></form><div class="msg" id="sk-${i}"></div></details>`;
     } else {
       const L = lock(i);
       tag = `<span class="tag">Verrouillée</span>`;
@@ -321,6 +327,12 @@ function bind(){
     e.preventDefault(); const i = +f.dataset.i, v = norm(f.querySelector("input").value);
     const M = MISSIONS[i]; if (M.check ? M.check(f.querySelector("input").value) : v === norm(M.answer)) solve(i);
     else { const m = document.getElementById("msg-"+i); m.className = "msg bad"; m.textContent = "Réponse rejetée. La Centrale attend mieux."; }
+  }));
+  document.querySelectorAll("form.skip").forEach(f => f.addEventListener("submit", async e => {
+    e.preventDefault(); const i = +f.dataset.i, m = document.getElementById("sk-"+i);
+    let h = ""; try { h = await sha(norm(f.querySelector("input").value)); } catch(err) {}
+    if (h === CONFIG.skipHash) { (state.skipped = state.skipped || [])[i] = true; if (i === 2) state.mm = null; solve(i); }
+    else { m.className = "msg bad"; m.textContent = "Autorisation refusée."; f.querySelector("input").value = ""; }
   }));
   if (document.getElementById("nono")) bindNono();
   if (document.getElementById("mm-form")) bindMM();
